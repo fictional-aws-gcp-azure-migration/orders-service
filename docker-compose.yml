@@ -1,0 +1,46 @@
+# Local stack for the orders team, standalone.
+#
+# Postgres and the service. Nothing stands in for inventory here: the unit tests
+# fake it, and the cross-team end-to-end run lives in the platform repo, which
+# is the only place that legitimately knows about both teams.
+#
+# INVENTORY_URL points at host.docker.internal so that if you *do* have the
+# inventory stack up on port 8001, this works against the real thing.
+
+name: orders-service
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+      POSTGRES_DB: orders
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    command:
+      ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      DATABASE_URL: postgresql://orders:orders@postgres:5432/orders
+      APPLY_SCHEMA: "1"
+      INVENTORY_URL: ${INVENTORY_URL:-http://host.docker.internal:8001}
+      AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL:-http://host.docker.internal:4566}
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-west-2
+      QUEUE_NAME: order-placed
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
