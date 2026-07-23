@@ -4,8 +4,8 @@ Order capture. Owned by the orders team. Runs on **ECS Fargate behind an ALB**,
 backed by **RDS Postgres**. Places orders after a synchronous stock check
 against the inventory team's API, then emits an `OrderPlaced` event to SQS.
 
-Part of a three-repo sample; see [`../platform`](../platform) for the thesis and
-the full end-to-end demo.
+Part of a three-repo sample; see [`platform`](https://github.com/fictional-aws-gcp-azure-migration/platform)
+for the thesis and the full end-to-end demo.
 
 ## Commands
 
