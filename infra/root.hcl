@@ -11,7 +11,8 @@ locals {
   # DEMO SHORTCUT: same account as inventory for the demo; in a real landing zone
   # this is a separate account. Only this id and the OIDC role ARN would change.
   # State is isolated by the per-team S3 key prefix below. See
-  # platform/docs/adr/0003.
+  # platform/docs/adr/0003 and the landing zone standard:
+  # platform/docs/landing-zone-standards.md (platform/docs/adr/0004).
   aws_account_id = get_env("AWS_ACCOUNT_ID", "000000000000")
 
   cost_center = "cc-orders"
