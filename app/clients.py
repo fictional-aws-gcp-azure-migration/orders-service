@@ -64,7 +64,9 @@ class HttpInventoryClient:
 
         session = boto3.Session()
         request = AWSRequest(method=method, url=url)
-        region = session.region_name or os.environ.get("AWS_DEFAULT_REGION", "us-west-2")
+        region = session.region_name or os.environ.get(
+            "AWS_DEFAULT_REGION", "us-west-2"
+        )
         SigV4Auth(session.get_credentials(), "execute-api", region).add_auth(request)
         return dict(request.headers)
 

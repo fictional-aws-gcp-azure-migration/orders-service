@@ -1,0 +1,33 @@
+# Orders CI: consumes the platform team's reusable workflows, pinned by tag.
+#
+# This repo is deliberately on platform @v1.1.0 while inventory is on @v1.0.0 --
+# two independent teams adopting shared changes on their own schedule, no
+# coordination required. That is the versioning strategy made visible (ADR 0001).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  # Lint + test. postgres: true so the trigger test runs (not skips) against a
+  # real database -- updated_at is DB-maintained and underpins the migration
+  # delta-sync, so it is proven here, not faked.
+  app:
+    uses: fictional-aws-gcp-azure-migration/platform/.github/workflows/python-ci.yml@v1.1.0
+    with:
+      postgres: true
+
+  # Static infra validation + checkov security baseline. No AWS needed.
+  infra:
+    uses: fictional-aws-gcp-azure-migration/platform/.github/workflows/terraform-ci.yml@v1.1.0
+
+  # Real OIDC plan. Dormant until AWS_ROLE_ARN is set on the repo/org (see the
+  # deploy track); the guard keeps PRs green in the meantime.
+  plan:
+    if: ${{ vars.AWS_ROLE_ARN != '' }}
+    uses: fictional-aws-gcp-azure-migration/platform/.github/workflows/terraform-plan.yml@v1.1.0
+    with:
+      role-arn: ${{ vars.AWS_ROLE_ARN }}
+      aws-account-id: ${{ vars.AWS_ACCOUNT_ID }}
